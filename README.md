@@ -98,6 +98,28 @@ steps:
     with: { args: --all, fail-on: high }
 ```
 
+**Pull requests: judge only what changed.** `--changed-since REF` keeps findings in files
+changed since `merge-base(REF, HEAD)`, plus uncommitted and untracked files. Checks still
+run on the whole repository, so they keep their context; only the findings are filtered.
+Dependency findings (`lock-drift`, `slopsquat`, `pinned-version`) stay in scope when any
+manifest or lockfile in their directory changed, because a lockfile-only change can cause
+drift reported at the manifest.
+
+```yaml
+on: pull_request
+steps:
+  - uses: actions/checkout@v7
+    with: { fetch-depth: 0 }          # the base commit must be in the clone
+  - uses: Suyash728/killscore@v0.2.0
+    with: { changed-since: "origin/${{ github.base_ref }}" }
+```
+
+A scoped report says so everywhere: the text header (`scope  changed since origin/master @
+2c5f5f6 - 48 files, 0 finding(s) outside scope`), the summary line, a `scope` object in JSON,
+and the SARIF run's properties and notifications. An unknown ref, a directory outside git,
+or a shallow clone without the base exits `3`; it never falls back to the whole repository.
+A scoped run is not recorded in history, because `diff` compares whole-repository runs.
+
 **pre-commit.** `.pre-commit-hooks.yaml` defines `killscore-audit` and `killscore-deps`:
 
 ```yaml

@@ -16,6 +16,7 @@ from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
 
+from killscore.changes import ChangeScope
 from killscore.checks.api_resolution import check_api_resolution
 from killscore.checks.base import CheckResult, Finding
 from killscore.checks.composed import check_composed
@@ -55,6 +56,7 @@ def iter_checks(
     warn_days: int | None,
     profile: RepoProfile,
     config: Config | None = None,
+    scope: ChangeScope | None = None,
 ) -> Iterator[CheckResult]:
     """Yield each CheckResult as it completes.
 
@@ -63,12 +65,13 @@ def iter_checks(
 
     Suppression (`[tool.killscore] exclude` and inline `killscore: ignore`) is applied here,
     once, so every surface agrees on what was hidden. The count travels on the result.
+    `--changed-since` (`scope`) is filtered at the same point, after exclude/ignore.
     """
     config = config if config is not None else load_config(root)
     produced: list[CheckResult] = []
 
     def emit(result: CheckResult) -> Iterator[CheckResult]:
-        result = suppress(root, result, config)
+        result = suppress(root, result, config, scope)
         produced.append(result)
         yield result
 
@@ -105,16 +108,22 @@ def run_checks(
     warn_days: int | None,
     profile: RepoProfile,
     config: Config | None = None,
+    scope: ChangeScope | None = None,
 ) -> list[CheckResult]:
     """The finished list. `iter_checks` is the same work, reported as it happens."""
-    return list(iter_checks(root, selected, warn_days, profile, config))
+    return list(iter_checks(root, selected, warn_days, profile, config, scope))
 
 
-def suppress(root: Path, result: CheckResult, config: Config) -> CheckResult:
+def suppress(
+    root: Path, result: CheckResult, config: Config, scope: ChangeScope | None = None
+) -> CheckResult:
     """Drop findings the repository asked to hide, and count them on the result.
 
     A note scoped to an excluded project (`"<path>: ..."`) is dropped as well - it is a
     caveat about code the repository asked not to hear about.
+
+    With a `scope`, findings outside the change are dropped next and counted separately as
+    `out_of_scope`: a finding the repository suppressed is not also "outside the change".
     """
     notes = [note for note in result.notes if not _note_is_excluded(note, config)]
     if notes != result.notes:
@@ -128,9 +137,15 @@ def suppress(root: Path, result: CheckResult, config: Config) -> CheckResult:
         and not config.ignored_inline(root, finding.file, finding.line, finding.check)
     ]
     hidden = len(result.findings) - len(kept)
-    if not hidden:
+    if hidden:
+        result = replace(result, findings=kept, suppressed=result.suppressed + hidden)
+    if scope is None:
         return result
-    return replace(result, findings=kept, suppressed=result.suppressed + hidden)
+    in_scope = [f for f in result.findings if scope.keeps(f.check, f.file)]
+    outside = len(result.findings) - len(in_scope)
+    if not outside:
+        return result
+    return replace(result, findings=in_scope, out_of_scope=result.out_of_scope + outside)
 
 
 def _note_is_excluded(note: str, config: Config) -> bool:

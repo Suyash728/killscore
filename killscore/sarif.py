@@ -53,8 +53,14 @@ def to_sarif(
     results: Iterable[CheckResult] = (),
     exit_code: int,
     notes: Iterable[str] = (),
+    scope: dict | None = None,
 ) -> dict:
-    """One SARIF log with one run. `results` supplies skipped checks and per-check notes."""
+    """One SARIF log with one run. `results` supplies skipped checks and per-check notes.
+
+    `scope` is `report.scope_dict(...)` for a `--changed-since` run. It goes in the run's
+    property bag and in a notification, so a scoped "no results" is never read as a
+    whole-repository one.
+    """
     ordered = list(findings)
     rules: dict[str, dict] = {}
     for finding in ordered:
@@ -64,34 +70,41 @@ def to_sarif(
 
     rule_index = {identifier: index for index, identifier in enumerate(rules)}
     notifications = _notifications(results, notes)
+    if scope is not None:
+        notifications.insert(0, {
+            "level": "note",
+            "message": {
+                "text": (
+                    f"scoped: changed since {scope['changed_since']} @ {scope['base_sha'][:7]} - "
+                    f"{len(scope['files'])} file(s), {scope['out_of_scope']} finding(s) outside scope"
+                )
+            },
+        })
 
-    return {
-        "$schema": SARIF_SCHEMA,
-        "version": SARIF_VERSION,
-        "runs": [
+    run: dict = {
+        "tool": {
+            "driver": {
+                "name": "killscore",
+                "version": __version__,
+                "semanticVersion": __version__,
+                "informationUri": INFORMATION_URI,
+                "rules": list(rules.values()),
+            }
+        },
+        "invocations": [
             {
-                "tool": {
-                    "driver": {
-                        "name": "killscore",
-                        "version": __version__,
-                        "semanticVersion": __version__,
-                        "informationUri": INFORMATION_URI,
-                        "rules": list(rules.values()),
-                    }
-                },
-                "invocations": [
-                    {
-                        # 3 is the operational-error code; anything else means the tool ran.
-                        "executionSuccessful": exit_code != 3,
-                        "exitCode": exit_code,
-                        "toolExecutionNotifications": notifications,
-                    }
-                ],
-                "columnKind": "unicodeCodePoints",
-                "results": [_result(finding, rule_index) for finding in ordered],
+                # 3 is the operational-error code; anything else means the tool ran.
+                "executionSuccessful": exit_code != 3,
+                "exitCode": exit_code,
+                "toolExecutionNotifications": notifications,
             }
         ],
+        "columnKind": "unicodeCodePoints",
+        "results": [_result(finding, rule_index) for finding in ordered],
     }
+    if scope is not None:
+        run["properties"] = {"killscoreScope": scope}
+    return {"$schema": SARIF_SCHEMA, "version": SARIF_VERSION, "runs": [run]}
 
 
 def render_sarif(log: dict) -> str:

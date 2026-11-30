@@ -31,6 +31,7 @@ from killscore.report import (
     render_json,
     render_registry,
     render_text,
+    scope_dict,
 )
 from killscore.sarif import render_sarif, to_sarif
 from killscore.store import diff_runs, list_runs, save_run
@@ -97,7 +98,8 @@ def main_entry() -> int:
 
 def _fail(message: str) -> typer.Exit:
     """Operational errors exit 3, so they can never be read as a severity verdict."""
-    Console(stderr=True).print(f"error: {message}")
+    # Unwrapped, so a long hint stays one line a user can read and copy.
+    Console(stderr=True, soft_wrap=True).print(f"error: {message}")
     return typer.Exit(code=EXIT_ERROR)
 
 
@@ -142,6 +144,15 @@ def audit(
         Path | None,
         typer.Option("--baseline", help="Hide findings already in this `--format json` output."),
     ] = None,
+    changed_since: Annotated[
+        str | None,
+        typer.Option(
+            "--changed-since",
+            metavar="REF",
+            help="Report only findings in files changed since merge-base(REF, HEAD), plus "
+            "uncommitted and untracked files. Not recorded in history.",
+        ),
+    ] = None,
 ) -> None:
     """Audit a repository and report findings by severity.
 
@@ -169,20 +180,36 @@ def audit(
     except ValueError as error:  # ConfigError is a ValueError
         raise _fail(str(error)) from error
 
+    scope = None
+    if changed_since is not None:
+        from killscore.changes import ChangeScopeError, changed_files
+
+        try:
+            scope = changed_files(path, changed_since)
+        except ChangeScopeError as error:
+            # Never fall back to the whole repository: that would report a scoped verdict
+            # about code nobody asked about, or a whole-repo verdict labelled as scoped.
+            raise _fail(f"--changed-since: {error}") from error
+
     started = time.monotonic()
     try:
         profile = profile_repository(path)
-        results = run_checks(path, selected, warn_days, profile, config)
+        results = run_checks(path, selected, warn_days, profile, config, scope)
         suite = inspect_suite(path)
     except OSError as error:
         raise _fail(f"could not audit {path}: {error}") from error
     duration = time.monotonic() - started
 
     report = Report(
-        root=path.resolve(), profile=profile, results=results, suite=suite, fail_on=fail_on
+        root=path.resolve(), profile=profile, results=results, suite=suite, fail_on=fail_on,
+        scope=scope,
     )
 
-    if not no_save:
+    if scope is not None and not no_save:
+        # history/diff compare whole-repository runs; a scoped run would read as dozens of
+        # findings disappearing and then reappearing.
+        Console(stderr=True).print("note: a --changed-since run is not recorded in history")
+    elif not no_save:
         try:
             save_run(report, duration)
         except (OSError, sqlite3.Error) as error:
@@ -203,7 +230,13 @@ def audit(
         notes = [f"{report.baselined} known finding(s) hidden by baseline {baseline}"] if report.baselined else []
         print(
             render_sarif(
-                to_sarif(report.findings, results=report.results, exit_code=report.exit_code, notes=notes)
+                to_sarif(
+                    report.findings,
+                    results=report.results,
+                    exit_code=report.exit_code,
+                    notes=notes,
+                    scope=scope_dict(report.scope, report.out_of_scope),
+                )
             )
         )
     else:

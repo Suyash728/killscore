@@ -11,6 +11,14 @@
 #         args: --all
 #         fail-on: high
 #
+# On pull_request, judge only what the PR touched (needs the base commit, hence fetch-depth):
+#
+#     - uses: actions/checkout@v7
+#       with: { fetch-depth: 0 }
+#     - uses: Suyash728/killscore@v0.2.0
+#       with:
+#         changed-since: origin/${{ github.base_ref }}
+#
 # Action refs below were checked to exist on 2026-11-20.
 name: killscore
 description: Mechanical checks for AI-written code and mutation-verified tests. No LLM produces a verdict.
@@ -31,6 +39,12 @@ inputs:
   fail-on:
     description: Lowest severity that fails the job (high|medium|low).
     default: medium
+  changed-since:
+    description: >-
+      Audit only: report findings in files changed since merge-base(ref, HEAD). Needs the
+      base commit in the clone (actions/checkout with `fetch-depth: 0`); without it the run
+      exits 3 rather than judging the whole repository.
+    default: ""
   upload-sarif:
     description: Upload results to GitHub code scanning.
     default: "true"
@@ -62,12 +76,19 @@ runs:
         TL_PATH: ${{ inputs.path }}
         TL_ARGS: ${{ inputs.args }}
         TL_FAIL_ON: ${{ inputs.fail-on }}
+        TL_CHANGED_SINCE: ${{ inputs.changed-since }}
       run: |
         case "$TL_COMMAND" in
           audit) extra=(--no-save) ;;
           deps) extra=() ;;
           *) echo "::error::command must be audit or deps, got '$TL_COMMAND'"; exit 3 ;;
         esac
+        if [ -n "$TL_CHANGED_SINCE" ]; then
+          if [ "$TL_COMMAND" != audit ]; then
+            echo "::error::changed-since applies to audit only"; exit 3
+          fi
+          extra+=(--changed-since "$TL_CHANGED_SINCE")
+        fi
         sarif="$RUNNER_TEMP/killscore-$TL_COMMAND.sarif"
         set +e
         # shellcheck disable=SC2086 # TL_ARGS is a list of arguments on purpose

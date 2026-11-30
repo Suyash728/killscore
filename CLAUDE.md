@@ -68,6 +68,7 @@ uv run ruff check .                            # lint — must be clean
 uv run pytest -q                               # ~665 tests, offline, single root config
 uv run killscore audit <path> --all
 uv run killscore audit <path> --format sarif --fail-on high --baseline known.json
+uv run killscore audit <path> --changed-since origin/master   # PR-sized: only changed files
 uv run killscore mcp                          # stdio MCP server for coding agents
 uv run python scripts/update_top_pypi.py       # corpus refresh (also weekly in CI)
 uv run python scripts/update_top_npm.py        # ~10 min: npm rate-limits scoped lookups
@@ -176,6 +177,15 @@ uv run killscore tui                          # terminal UI; a=audit, h=harden, 
   the count (`CheckResult.suppressed`); a clean run that hid findings must say so. `deps`
   applies `exclude` to declarations *before* fetching. `--baseline` is applied in the CLI
   after saving, so `runs.db` keeps every finding.
+- **`--changed-since` is a filter on findings, never on checks** (2026-12-01).
+  `killscore/changes.py` computes the scope (merge-base diff + uncommitted + untracked, every
+  git call timed out at 30s); `runner.suppress` drops out-of-scope findings *after*
+  exclude/ignore and counts them as `CheckResult.out_of_scope`. Dependency checks stay in
+  scope when any manifest or lockfile in the finding's directory changed - lock-drift reports
+  at the manifest even when only the lockfile moved. Any git failure is exit 3, never a
+  fallback to the whole repo; a scoped run is never saved (history/diff compare whole runs).
+  Reuse `changed_files` for harden; do not write a second git diff.
+  `deps --changed-since` is a follow-up: deps scores declarations, not findings.
 - **The exit code is owned by `report.exit_code_for`.** `--fail-on` moves the threshold, a
   HIGH always exits 2, and `cli.main_entry` (the console script) maps Click usage errors and
   uncaught exceptions to 3. Typer vendors Click as the private `typer._click`, whose layout
