@@ -53,6 +53,7 @@ class CheckResult:
     skip_reason: str | None = None
     notes: list[str] = field(default_factory=list)  # caveats that are not findings
     suppressed: int = 0  # findings hidden by exclude/inline ignore - reported, never silent
+    out_of_scope: int = 0  # findings outside `--changed-since` - reported, never silent
 
     @property
     def counts(self) -> dict[Severity, int]:

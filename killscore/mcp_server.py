@@ -68,6 +68,7 @@ def audit_payload(
     warn_expiring_within: str | None = None,
     fail_on: str = "medium",
     save: bool = False,
+    changed_since: str | None = None,
 ) -> dict:
     """The `killscore audit --format json` document plus the exit code and its meaning.
 
@@ -101,20 +102,32 @@ def audit_payload(
     except ValueError as error:
         return _error(str(error))
 
+    scope = None
+    if changed_since is not None:
+        from killscore.changes import ChangeScopeError, changed_files
+
+        try:
+            scope = changed_files(root, changed_since)
+        except ChangeScopeError as error:
+            return _error(f"changed_since: {error}")
+
     started = time.monotonic()
     try:
         profile = profile_repository(root)
-        results = run_checks(root, selected, warn_days, profile, config)
+        results = run_checks(root, selected, warn_days, profile, config, scope)
         suite = inspect_suite(root)
     except Exception as error:  # noqa: BLE001 - a crash is exit 3, never a verdict
         return _error(f"audit crashed: {type(error).__name__}: {error}")
 
     report = Report(
-        root=root.resolve(), profile=profile, results=results, suite=suite, fail_on=fail_on
+        root=root.resolve(), profile=profile, results=results, suite=suite, fail_on=fail_on,
+        scope=scope,
     )
     payload = to_dict(report)
     payload["checks_run"] = selected
-    if save:
+    if save and scope is not None:
+        payload["warning"] = "a changed_since run is not recorded in history"
+    elif save:
         try:
             save_run(report, time.monotonic() - started)
         except Exception as error:  # noqa: BLE001 - recording is a convenience, as in the CLI
@@ -194,7 +207,9 @@ def build_server() -> FastMCP:
             "Default checks are offline: stale-models, fail-open, import-effects. `checks` "
             "picks specific ones; `all_checks` adds the opt-in checks, some of which contact "
             "PyPI/npm/GitHub (slopsquat, pinned-version, gha-refs) or import code from the "
-            "repo's own virtualenv (api-resolution)."
+            "repo's own virtualenv (api-resolution). `changed_since` (a git ref) keeps only "
+            "findings in files changed since merge-base(ref, HEAD) plus uncommitted and "
+            "untracked files; the result's `scope` says so."
         ),
         annotations=READ_ONLY,
     )
@@ -205,9 +220,12 @@ def build_server() -> FastMCP:
         warn_expiring_within: str | None = None,
         fail_on: str = "medium",
         save: bool = False,
+        changed_since: str | None = None,
     ) -> dict[str, Any]:
         return await anyio.to_thread.run_sync(
-            lambda: audit_payload(path, checks, all_checks, warn_expiring_within, fail_on, save)
+            lambda: audit_payload(
+                path, checks, all_checks, warn_expiring_within, fail_on, save, changed_since
+            )
         )
 
     @server.tool(

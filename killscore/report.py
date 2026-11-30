@@ -25,6 +25,7 @@ from killscore.suite import SuiteState
 if TYPE_CHECKING:
     # Import-time only. At runtime this would close a cycle:
     # report -> checks.slopsquat -> registry -> store -> report.
+    from killscore.changes import ChangeScope
     from killscore.checks.slopsquat import ScanResult
     from killscore.explain import Explanation
 
@@ -70,6 +71,7 @@ class Report:
     fail_on: str = DEFAULT_FAIL_ON
     baselined: int = 0  # known findings hidden by --baseline; reported, never silent
     baseline_source: str | None = None
+    scope: ChangeScope | None = None  # --changed-since; None means the whole repository
 
     @property
     def findings(self) -> list[Finding]:
@@ -99,6 +101,20 @@ class Report:
         return sum(result.suppressed for result in self.results)
 
     @property
+    def out_of_scope(self) -> int:
+        return sum(result.out_of_scope for result in self.results)
+
+    def scope_line(self) -> str | None:
+        """`changed since <ref> @ <sha> - N files, M findings outside scope`, or None."""
+        if self.scope is None:
+            return None
+        files = len(self.scope.files)
+        return (
+            f"{self.scope.describe()} - {files} file{'s' if files != 1 else ''}, "
+            f"{self.out_of_scope} finding(s) outside scope"
+        )
+
+    @property
     def skipped(self) -> list[CheckResult]:
         return [result for result in self.results if result.skipped]
 
@@ -112,6 +128,8 @@ def render_text(report: Report, console: Console) -> None:
     """Print the human report. Every user-supplied string goes through Text, never markup."""
     console.print(Text(f"killscore audit  {report.root}"))
     console.print(Text(_profile_line(report.profile)))
+    if report.scope is not None:
+        console.print(Text(f"scope  {report.scope_line()}"))
     console.print()
 
     for check, findings in report.groups:
@@ -239,7 +257,22 @@ def _print_summary(report: Report, console: Console) -> None:
         if index:
             summary.append("  |  ")
         summary.append(f"{counts[severity]} {severity.value}", style=SEVERITY_STYLES[severity] if counts[severity] else "")
+    if report.scope is not None:
+        # A scoped clean must never look like a whole-repository clean.
+        summary.append(f"  (scoped: {report.scope.describe()})")
     console.print(summary)
+
+
+def scope_dict(scope: ChangeScope | None, out_of_scope: int) -> dict | None:
+    """The machine form of `--changed-since`; None means the whole repository was judged."""
+    if scope is None:
+        return None
+    return {
+        "changed_since": scope.ref,
+        "base_sha": scope.base_sha,
+        "files": sorted(scope.files),
+        "out_of_scope": out_of_scope,
+    }
 
 
 def to_dict(report: Report) -> dict:
@@ -257,6 +290,7 @@ def to_dict(report: Report) -> dict:
             "suppressed": report.suppressed,
             "baselined": report.baselined,
         },
+        "scope": scope_dict(report.scope, report.out_of_scope),
         "checks": [
             {
                 "check": result.check,
@@ -265,6 +299,7 @@ def to_dict(report: Report) -> dict:
                 "notes": list(result.notes),
                 "findings": len(result.findings),
                 "suppressed": result.suppressed,
+                "out_of_scope": result.out_of_scope,
             }
             for result in report.results
         ],
