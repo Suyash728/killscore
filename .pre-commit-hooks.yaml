@@ -2,7 +2,7 @@
 #
 #   repos:
 #     - repo: https://github.com/Suyash728/killscore
-#       rev: v0.2.0
+#       rev: v0.2.1
 #       hooks:
 #         - id: killscore-audit
 #           args: [--fail-on, high]      # optional; default fails on medium and high

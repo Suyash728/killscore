@@ -6,7 +6,7 @@
 #     security-events: write   # needed for the SARIF upload
 #   steps:
 #     - uses: actions/checkout@v7
-#     - uses: Suyash728/killscore@v0.2.0
+#     - uses: Suyash728/killscore@v0
 #       with:
 #         args: --all
 #         fail-on: high
@@ -15,7 +15,7 @@
 #
 #     - uses: actions/checkout@v7
 #       with: { fetch-depth: 0 }
-#     - uses: Suyash728/killscore@v0.2.0
+#     - uses: Suyash728/killscore@v0
 #       with:
 #         changed-since: origin/${{ github.base_ref }}
 #

@@ -1,0 +1,112 @@
+# Publish a tagged release: build, check, smoke-test the wheel, then TestPyPI, then PyPI,
+# then move the floating `v0` tag so `uses: Suyash728/killscore@v0` follows the release.
+#
+# Publishing uses PyPI trusted publishing (OIDC): no API token exists anywhere. Each index has
+# a pending publisher for this repository, workflow `release.yml`, and an environment of the
+# same name (`testpypi`, `pypi`); the `pypi` environment requires a reviewer's approval.
+#
+# Action refs below were checked to exist with `gh api` on 2026-12-01. pypa/gh-action-pypi-publish
+# has no `v1` tag (its floating ref is the `release/v1` branch), so it is pinned exactly.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: "3.12"
+
+      - name: The tag matches the package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' killscore/__init__.py)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::tag $TAG does not match killscore/__init__.py version $version"
+            exit 1
+          fi
+
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+
+      # Install only the wheel, without extras, in a clean venv outside the checkout, and run
+      # it against the deliberately broken fixture. Exit 2 (high findings) is the pass
+      # condition: 0 would mean the checks found nothing, 3 that the tool could not run.
+      - name: Smoke-test the wheel
+        run: |
+          smoke="$RUNNER_TEMP/smoke"
+          uv venv "$smoke/venv" --python 3.12
+          VIRTUAL_ENV="$smoke/venv" uv pip install dist/*.whl
+          fixture="$GITHUB_WORKSPACE/tests/fixtures/failopen-dirty"
+          cd "$smoke"
+          set +e
+          "$smoke/venv/bin/killscore" audit "$fixture" --no-save
+          audit=$?
+          "$smoke/venv/bin/killscore" harden "$fixture"
+          harden=$?
+          set -e
+          echo "audit exited $audit (want 2); harden without [agent] exited $harden (want 3)"
+          [ "$audit" -eq 2 ] && [ "$harden" -eq 3 ]
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  testpypi:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/killscore
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    needs: testpypi
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/p/killscore
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
+
+  # Only after PyPI accepted the release, so `@v0` never points at something unpublished.
+  floating-tag:
+    needs: pypi
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          git tag -f v0 "$GITHUB_SHA"
+          git push -f origin refs/tags/v0

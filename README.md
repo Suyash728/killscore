@@ -1,5 +1,10 @@
 # killscore
 
+[![PyPI](https://img.shields.io/pypi/v/killscore)](https://pypi.org/project/killscore/)
+[![CI](https://github.com/Suyash728/killscore/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Suyash728/killscore/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/downloads/)
+
 **Mechanical checks for AI-written code and mutation-verified tests.** Hallucinated APIs,
 slopsquatted dependencies, and assertions that can't fail. No LLM produces a verdict.
 
@@ -94,7 +99,7 @@ the CLI's own code. Inputs reach the shell through `env`, never interpolation.
 permissions: { contents: read, security-events: write }
 steps:
   - uses: actions/checkout@v7
-  - uses: Suyash728/killscore@v0.2.0
+  - uses: Suyash728/killscore@v0
     with: { args: --all, fail-on: high }
 ```
 
@@ -110,7 +115,7 @@ on: pull_request
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }          # the base commit must be in the clone
-  - uses: Suyash728/killscore@v0.2.0
+  - uses: Suyash728/killscore@v0
     with: { changed-since: "origin/${{ github.base_ref }}" }
 ```
 
@@ -124,7 +129,7 @@ A scoped run is not recorded in history, because `diff` compares whole-repositor
 
 ```yaml
 - repo: https://github.com/Suyash728/killscore
-  rev: v0.2.0
+  rev: v0.2.1
   hooks:
     - id: killscore-audit
       args: [--fail-on, high]
@@ -644,6 +649,12 @@ uv run pytest -q
 The suite is offline and hermetic: TypeScript tests carry `@pytest.mark.ts_morph` and skip
 with the reason when node or the helper is absent. `uv sync` installs every extra through the
 dev group, so the suite covers all of them.
+
+**Releasing.** Bump `killscore/__init__.py`, update `CHANGELOG.md`, merge, then push a tag:
+`git tag v0.2.1 && git push origin v0.2.1`. `.github/workflows/release.yml` checks the tag
+matches the version, builds, runs `twine check`, smoke-tests the wheel in a clean venv
+(`audit` on a broken fixture must exit 2), publishes to TestPyPI and then to PyPI through
+trusted publishing (the `pypi` environment waits for approval), and moves the `v0` tag.
 
 The deliberately broken sample repositories that the checks are tested against live in
 `tests/fixtures/` and are excluded from killscore's own self-audit.
