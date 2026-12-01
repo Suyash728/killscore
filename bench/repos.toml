@@ -1,0 +1,69 @@
+# The field test behind d9d4735 (2026-11-21): 11 public repositories, each pinned to a full
+# commit SHA so every run audits the same code. SHAs are the default-branch heads looked up
+# with `git ls-remote` on 2026-12-01 (not the exact 2026-11-21 heads, which were not recorded).
+
+[[repo]]
+name = "requests"
+url = "https://github.com/psf/requests"
+sha = "3c7baaa05ab4aa49cc819ce3a819d260de19c157"
+why = "Mature, small Python library; its workflows exercise gha-refs"
+
+[[repo]]
+name = "flask"
+url = "https://github.com/pallets/flask"
+sha = "49943b5a94413a530761350f04e896f76e8d620e"
+why = "Web framework with deliberate exception handling and env-driven config"
+
+[[repo]]
+name = "httpx"
+url = "https://github.com/encode/httpx"
+sha = "e347fb5e93b91f7cf63a575f595f33db8d90fe20"
+why = "HTTP client full of URL construction: the env-default-degrades-url stress case"
+
+[[repo]]
+name = "rich"
+url = "https://github.com/Textualize/rich"
+sha = "3a109ccdffe5b2d0e30684a304fbd388e99ce57b"
+why = "Large pure-Python codebase with many optional imports (import-effects)"
+
+[[repo]]
+name = "llm"
+url = "https://github.com/simonw/llm"
+sha = "46f0461d9b1ea9e898cac8a1d7333ab9bc6c8f7f"
+why = "Names AI model ids in code (stale-models) and loads plugins"
+
+[[repo]]
+name = "openai-python"
+url = "https://github.com/openai/openai-python"
+sha = "17a5c4765679a3830ac101e00a6718d52144a48c"
+why = "Generated SDK: 12 false env-default HIGHs before d9d4735; uv.lock forked resolutions"
+
+[[repo]]
+name = "anthropic-sdk-python"
+url = "https://github.com/anthropics/anthropic-sdk-python"
+sha = "bb00f6a967197adf3e03bd354e08582e9b180875"
+why = "Generated SDK; resolve_auth_mode() was a false gate-fails-open"
+
+[[repo]]
+name = "zod"
+url = "https://github.com/colinhacks/zod"
+sha = "d40c329910436e528d3c26cb1b9179e05abebf05"
+why = "TypeScript monorepo; pnpm lockfile and TS fail-open"
+
+[[repo]]
+name = "hono"
+url = "https://github.com/honojs/hono"
+sha = "717dc17cb80bff270ddc557614fe3c3e1b916a1f"
+why = "TypeScript web framework with CORS and auth middleware (cors-wildcard, gates)"
+
+[[repo]]
+name = "express"
+url = "https://github.com/expressjs/express"
+sha = "43fca52d28a422c8be48fd489cbd4f2d6152bab6"
+why = "Plain JavaScript web framework: the JS path without TypeScript"
+
+[[repo]]
+name = "taxonomy"
+url = "https://github.com/shadcn-ui/taxonomy"
+sha = "298a8857c7128a0d121e7f699dfd729f23b3966d"
+why = "Next.js app: pnpm v6 single-project lockfile reported 100 false lock-drifts"

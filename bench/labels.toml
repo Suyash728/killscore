@@ -1,0 +1,4002 @@
+# Human labels for every finding in bench/results/. Set `label` to "tp" or "fp" and give a
+# one-line `reason` a reader can check against the source; leave "unsure" when you cannot
+# tell. `proposed` / `proposed_reason` are suggestions only and are never counted.
+#
+# tp: the finding's claim is true AND it is something a reviewer would want flagged here.
+# fp: the claim is false, or the flagged code is the deliberate, fully handled case
+#     (an optional import, best-effort cleanup that keeps the original error, a test's
+#     expected-exception branch).
+#
+# One entry is one line-free identity, so it can cover several lines (`lines`); its label
+# applies to all of them. Regenerate with `uv run python bench/labels.py sync`; labels are kept.
+# Group labelling: `uv run python bench/labels.py label --check lock-drift --repo taxonomy fp "..."`.
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/__init__.py"
+claim = "`except (TypeError, AttributeError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [210]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/_base_client.py"
+claim = "`except (TypeError, ValueError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [893, 902]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/_base_client.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [1076, 1860]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/_client.py"
+claim = "environ.get('ANTHROPIC_WEBHOOK_SIGNING_KEY', <empty default>)"
+verdict = "env-default-degrades-url"
+severity = "high"
+lines = [237, 652]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a credential, not a URL; an unset value cannot redirect a request (fixed in d9d4735)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/_models.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [704]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/_streaming.py"
+claim = "`except (TypeError, ValueError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [439]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/lib/_stainless_helpers.py"
+claim = "`except (AttributeError, TypeError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [92]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/lib/aws/_credentials.py"
+claim = "resolve_auth_mode() falls through to True"
+verdict = "gate-fails-open"
+severity = "high"
+lines = [62]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "resolve_auth_mode() picks an auth mode; returning True grants nothing (fixed in d9d4735)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/lib/bedrock/_client.py"
+claim = "`except ImportError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [100]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "optional import / platform fallback: the missing module is the handled case"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/lib/credentials/_providers.py"
+claim = "`except (TypeError, ValueError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [676]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/lib/credentials/_providers.py"
+claim = "`except OSError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [488, 500]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/lib/google_cloud/_client.py"
+claim = "environ.get('ANTHROPIC_GOOGLE_CLOUD_BASE_URL', <empty default>)"
+verdict = "env-default-degrades-url"
+severity = "high"
+lines = [316, 541]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "None from an unset variable is replaced by the SDK default or rejected; it never reaches a URL f-string (fixed in d9d4735)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/lib/tools/_beta_session_runner.py"
+claim = "`except (anyio.BrokenResourceError, anyio.ClosedResourceError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [919]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/lib/tools/_beta_session_runner.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [613]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/lib/tools/_memories.py"
+claim = "`except OSError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [331]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/lib/tools/agent_toolset.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [588, 597]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "src/anthropic/lib/tools/agent_toolset.py"
+claim = "`except OSError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [961]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "unsure"
+proposed_reason = "an OSError mid-walk ends the search and the function still returns True; whether partial results may be reported as complete depends on the caller"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "tests/lib/test_credentials.py"
+claim = "`except StopIteration:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [4560]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "tests/test_open_telemetry.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [1946]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "tests/test_tracing.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [347]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "fail-open:python"
+file = "tests/utils.py"
+claim = "`except ValueError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [129]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "anthropic-sdk-python"
+check = "lock-drift"
+file = "pyproject.toml"
+claim = "pydantic<2,>=1.10.0"
+verdict = "locked-version-violates-spec"
+severity = "medium"
+lines = [14]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "uv.lock forked resolution locks pydantic at several versions and one satisfies the manifest (fixed in d9d4735)"
+
+[[finding]]
+repo = "flask"
+check = "fail-open:python"
+file = "src/flask/app.py"
+claim = "bare `except:` catches SystemExit and KeyboardInterrupt"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [1662]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "not discarded: the handler re-raises or logs, so the evidence's 'discarded' is false (check bug)"
+
+[[finding]]
+repo = "flask"
+check = "fail-open:python"
+file = "src/flask/cli.py"
+claim = "`except ImportError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [1035]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "optional import / platform fallback: the missing module is the handled case"
+
+[[finding]]
+repo = "flask"
+check = "fail-open:python"
+file = "src/flask/cli.py"
+claim = "`except ValueError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [1097]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "flask"
+check = "fail-open:python"
+file = "src/flask/config.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [163]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "flask"
+check = "fail-open:python"
+file = "tests/test_appctx.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [66, 85]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "flask"
+check = "fail-open:python"
+file = "tests/test_basic.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [827, 839]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "flask"
+check = "fail-open:python"
+file = "tests/test_reqctx.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [38, 57]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "flask"
+check = "slopsquat:pypi"
+file = "pyproject.toml"
+claim = "gha-update"
+verdict = "unfamiliar-dependency"
+severity = "low"
+lines = [51]
+network = true
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "gha-update is an established, legitimate package; low-signal 'unfamiliar' factors only"
+
+[[finding]]
+repo = "hono"
+check = "slopsquat:npm"
+file = "benchmarks/fetch/package.json"
+claim = "mitata@^1.0.34"
+verdict = "unfamiliar-dependency"
+severity = "low"
+lines = [4]
+network = true
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "mitata is an established, legitimate package; low-signal 'unfamiliar' factors only"
+
+[[finding]]
+repo = "hono"
+check = "slopsquat:npm"
+file = "package.json"
+claim = "msw@^2.6.0"
+verdict = "unfamiliar-dependency"
+severity = "low"
+lines = [697]
+network = true
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "msw is an established, legitimate package; low-signal 'unfamiliar' factors only"
+
+[[finding]]
+repo = "httpx"
+check = "fail-open:python"
+file = "httpx/_main.py"
+claim = "`except pygments.util.ClassNotFound:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [111]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "httpx"
+check = "fail-open:python"
+file = "httpx/_multipart.py"
+claim = "`except io.UnsupportedOperation:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [211]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "httpx"
+check = "fail-open:python"
+file = "httpx/_transports/asgi.py"
+claim = "`except ImportError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [38]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "optional import / platform fallback: the missing module is the handled case"
+
+[[finding]]
+repo = "llm"
+check = "fail-open:python"
+file = "llm/__init__.py"
+claim = "`except UnknownModelError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [339, 360]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "llm"
+check = "fail-open:python"
+file = "llm/cli.py"
+claim = "`except KeyError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [1500]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "llm"
+check = "fail-open:python"
+file = "llm/cli.py"
+claim = "`except ValueError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [2033, 2356]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "llm"
+check = "fail-open:python"
+file = "llm/utils.py"
+claim = "`except ValueError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [330]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "llm"
+check = "import-effects"
+file = "docs/conf.py"
+claim = "subprocess.Popen() at module scope"
+verdict = "import-time-subprocess"
+severity = "medium"
+lines = [88]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "standalone script or Sphinx conf, never imported by the package (fixed in d9d4735)"
+
+[[finding]]
+repo = "llm"
+check = "slopsquat:pypi"
+file = "pyproject.toml"
+claim = "furo==2023.9.10"
+verdict = "unfamiliar-dependency"
+severity = "low"
+lines = [65]
+network = true
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "furo is an established, legitimate package; low-signal 'unfamiliar' factors only"
+
+[[finding]]
+repo = "llm"
+check = "slopsquat:pypi"
+file = "pyproject.toml"
+claim = "httpx2-pytest>=2"
+verdict = "unfamiliar-dependency"
+severity = "low"
+lines = [51]
+network = true
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "unsure"
+proposed_reason = "httpx2-pytest: not verified by hand; check the registry page and maintainer"
+
+[[finding]]
+repo = "llm"
+check = "slopsquat:pypi"
+file = "pyproject.toml"
+claim = "llm-echo==0.3a3"
+verdict = "unfamiliar-dependency"
+severity = "low"
+lines = [62]
+network = true
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "llm-echo is an established, legitimate package; low-signal 'unfamiliar' factors only"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/browser-use-demo/runner.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [329, 340]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/browser-use-demo/server.py"
+claim = "`except (BrokenPipeError, ConnectionResetError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [375]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/browser-use-demo/server.py"
+claim = "`except KeyboardInterrupt:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [453]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "KeyboardInterrupt in a demo/CLI main loop: the intended way to exit"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/browser/exercise_read_only.py"
+claim = "`except BrowserError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [209]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/container_runtime.py"
+claim = "`except FileNotFoundError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [258]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/exercise.py"
+claim = "`except ComputerUseError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [94, 103, 145, 165, 209, 234, 249, 273, 298, 311, 399, 531, 565, 572, 623, 657, 681, 715, 762, 794, 807]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/exercise.py"
+claim = "`except FutureTimeoutError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [705]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/exercise_container.py"
+claim = "`except (OSError, RuntimeError, ValueError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [468]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/exercise_container.py"
+claim = "`except RuntimeError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [983]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/exercise_container.py"
+claim = "`except ValueError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [726, 737, 865]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/exercise_container.py"
+claim = "`except runtime.StartupCancelled:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [218, 590]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/exercise_container.py"
+claim = "`except subprocess.TimeoutExpired:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [531]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/exercise_helper_env.py"
+claim = "`except ComputerUseError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [102, 112, 166]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/exercise_helper_env.py"
+claim = "`except KeyboardInterrupt:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [88]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/exercise_helper_env.py"
+claim = "`except OSError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [130]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/guest.py"
+claim = "`except BaseException:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [138]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/guest.py"
+claim = "`except OSError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [125]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/guest/setup.py"
+claim = "`except FileNotFoundError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [255]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/guest/start.py"
+claim = "`except ProcessLookupError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [195]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/guest/test_receipt.py"
+claim = "`except ProcessLookupError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [92]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/guest/vm_owner.py"
+claim = "`except ProcessLookupError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [49]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/computer-desktop/guest/vm_owner.py"
+claim = "`except subprocess.TimeoutExpired:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [41]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/realtime/audio_util.py"
+claim = "`except KeyboardInterrupt:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [186]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "KeyboardInterrupt in a demo/CLI main loop: the intended way to exit"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/realtime/push_to_talk_app.py"
+claim = "`except (ConnectionClosed, WebSocketConnectionClosedError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [175]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/realtime/push_to_talk_app.py"
+claim = "`except KeyboardInterrupt:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [332]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "KeyboardInterrupt in a demo/CLI main loop: the intended way to exit"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/x509_workload_identity.py"
+claim = "getenv('OPENAI_BASE_URL', <empty default>)"
+verdict = "env-default-degrades-url"
+severity = "high"
+lines = [29]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "None from an unset variable is replaced by the SDK default or rejected; it never reaches a URL f-string (fixed in d9d4735)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "examples/x509_workload_identity_async.py"
+claim = "getenv('OPENAI_BASE_URL', <empty default>)"
+verdict = "env-default-degrades-url"
+severity = "high"
+lines = [30]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "None from an unset variable is replaced by the SDK default or rejected; it never reaches a URL f-string (fixed in d9d4735)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "scripts/fixtures/computer_use_smoke.py"
+claim = "`except ToolRunnerError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [158]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "scripts/utils/validate-vertex-wheel.py"
+claim = "`except metadata.PackageNotFoundError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [44]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/__init__.py"
+claim = "`except (TypeError, AttributeError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [175]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/__init__.py"
+claim = "environ.get('AZURE_OPENAI_ENDPOINT', <empty default>)"
+verdict = "env-default-degrades-url"
+severity = "high"
+lines = [216]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "None from an unset variable is replaced by the SDK default or rejected; it never reaches a URL f-string (fixed in d9d4735)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/_base_client.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [497, 1002, 1623]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/_exceptions.py"
+claim = "`except UnicodeDecodeError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [265]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/_models.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [642]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/_models.py"
+claim = "`except TypeError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [843]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/_streaming.py"
+claim = "`except (TypeError, ValueError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [432]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/_streaming_cleanup.py"
+claim = "`except request_exceptions() + stream_consumed_exceptions():` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [23]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/_websocket_connection.py"
+claim = "`except BaseException:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [150, 184]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/_websocket_connection.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [383, 607]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "unsure"
+proposed_reason = "broad except in a reconnect loop: an attempt is consumed but the failure's detail is dropped; a reviewer might want it logged"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/auth/_x509.py"
+claim = "`except ValueError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [357]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/lib/_client_auth.py"
+claim = "environ.get('OPENAI_WEBHOOK_SECRET', <empty default>)"
+verdict = "env-default-degrades-url"
+severity = "high"
+lines = [209, 675]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a credential, not a URL; an unset value cannot redirect a request (fixed in d9d4735)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/lib/_module_runtime.py"
+claim = "environ.get('AZURE_OPENAI_ENDPOINT', <empty default>)"
+verdict = "env-default-degrades-url"
+severity = "high"
+lines = [29]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "None from an unset variable is replaced by the SDK default or rejected; it never reaches a URL f-string (fixed in d9d4735)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/lib/bedrock.py"
+claim = "environ.get('AWS_BEDROCK_BASE_URL', <empty default>)"
+verdict = "env-default-degrades-url"
+severity = "high"
+lines = [93]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "None from an unset variable is replaced by the SDK default or rejected; it never reaches a URL f-string (fixed in d9d4735)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/lib/responses_tool_runner.py"
+claim = "`except BaseException:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [2168, 2174, 2180, 2647, 2653, 2659]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/lib/responses_websocket/_session.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [504, 652]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/lib/responses_websocket/_session.py"
+claim = "`except asyncio.CancelledError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [673]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/lib/streaming/agents/_dispatch.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [100, 152]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/lib/tool_diagnostics.py"
+claim = "`except (Exception, asyncio.CancelledError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [94]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/resources/live/forks.py"
+claim = "`except BaseException:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [447, 873]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/resources/live/live.py"
+claim = "`except BaseException:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [665, 1083]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/resources/live/sideband.py"
+claim = "`except BaseException:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [454, 887]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/resources/realtime/realtime.py"
+claim = "`except BaseException:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [651, 1108]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "src/openai/resources/realtime/translations/translations.py"
+claim = "`except BaseException:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [532, 953]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "tests/lib/responses/test_websocket_contract.py"
+claim = "`except ConnectionClosedOK:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [75]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "tests/lib/test_beta_realtime_headers.py"
+claim = "`except ConnectionClosed:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [51]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "tests/lib/test_beta_realtime_websocket_options.py"
+claim = "`except ConnectionClosed:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [29, 104]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "tests/lib/test_generated_websocket_compression.py"
+claim = "`except ConnectionClosed:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [96]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "tests/lib/test_realtime_translation_close.py"
+claim = "`except ConnectionClosed:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [61]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "tests/lib/test_vertex_live.py"
+claim = "environ.get('OPENAI_VERTEX_BASE_URL', <empty default>)"
+verdict = "env-default-degrades-url"
+severity = "high"
+lines = [33]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "None from an unset variable is replaced by the SDK default or rejected; it never reaches a URL f-string (fixed in d9d4735)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "tests/lib/test_websocket_query_serialization.py"
+claim = "`except ConnectionClosed:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [92]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "tests/respx2/fixtures.py"
+claim = "`except ImportError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [3]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "optional import / platform fallback: the missing module is the handled case"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "tests/respx2/mocks.py"
+claim = "`except AttributeError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [86]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "unsure"
+proposed_reason = "test-fixture helper silently skips targets it cannot patch; could hide a mis-specified mock"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "tests/test_websocket_terminal_flush.py"
+claim = "`except (StopIteration, WebSocketConnectionClosedError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [117]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "openai-python"
+check = "fail-open:python"
+file = "tests/utils.py"
+claim = "`except ValueError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [130]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "openai-python"
+check = "import-effects"
+file = "scripts/check-dependency-security.py"
+claim = "subprocess.check_output() at module scope"
+verdict = "import-time-subprocess"
+severity = "medium"
+lines = [30]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "standalone script or Sphinx conf, never imported by the package (fixed in d9d4735)"
+
+[[finding]]
+repo = "openai-python"
+check = "import-effects"
+file = "scripts/check-dependency-security.py"
+claim = "subprocess.run() at module scope"
+verdict = "import-time-subprocess"
+severity = "medium"
+lines = [38]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "standalone script or Sphinx conf, never imported by the package (fixed in d9d4735)"
+
+[[finding]]
+repo = "openai-python"
+check = "lock-drift"
+file = "pyproject.toml"
+claim = "pydantic<2,>=1.10.26"
+verdict = "locked-version-violates-spec"
+severity = "medium"
+lines = [13]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "uv.lock forked resolution locks pydantic at several versions and one satisfies the manifest (fixed in d9d4735)"
+
+[[finding]]
+repo = "requests"
+check = "fail-open:python"
+file = "src/requests/__init__.py"
+claim = "`except ImportError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [146]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "optional import / platform fallback: the missing module is the handled case"
+
+[[finding]]
+repo = "requests"
+check = "fail-open:python"
+file = "src/requests/compat.py"
+claim = "`except ImportError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [43]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "optional import / platform fallback: the missing module is the handled case"
+
+[[finding]]
+repo = "requests"
+check = "fail-open:python"
+file = "src/requests/models.py"
+claim = "`except UnicodeDecodeError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [1110]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "requests"
+check = "fail-open:python"
+file = "src/requests/sessions.py"
+claim = "`except StopIteration:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [823]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "requests"
+check = "fail-open:python"
+file = "src/requests/utils.py"
+claim = "`except (ImportError, AttributeError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [279]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "optional import / platform fallback: the missing module is the handled case"
+
+[[finding]]
+repo = "requests"
+check = "fail-open:python"
+file = "src/requests/utils.py"
+claim = "`except (io.UnsupportedOperation, AttributeError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [178]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "requests"
+check = "fail-open:python"
+file = "tests/test_requests.py"
+claim = "`except ConnectTimeout:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [2596]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "requests"
+check = "fail-open:python"
+file = "tests/test_requests.py"
+claim = "`except ReadTimeout:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [2575]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "expected-exception test idiom: the except branch is the passing path (else raises / pytest.fail)"
+
+[[finding]]
+repo = "requests"
+check = "fail-open:python"
+file = "tests/testserver/server.py"
+claim = "`except OSError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [91]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "best-effort cleanup that keeps the original error (usually re-raised right after)"
+
+[[finding]]
+repo = "requests"
+check = "gha-refs"
+file = ".github/workflows/lock-issues.yml"
+claim = "dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c"
+verdict = "unknown-input"
+severity = "medium"
+lines = [16]
+network = true
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "tp"
+proposed_reason = "lock-threads v6 renamed these inputs; GitHub ignores them, so the 90-day setting silently does nothing"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "examples/cp_progress.py"
+claim = "SIM117 multiple-with-statements"
+verdict = "SIM117"
+severity = "medium"
+lines = [15]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "examples/downloader.py"
+claim = "SIM117 multiple-with-statements"
+verdict = "SIM117"
+severity = "medium"
+lines = [66]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "rich/color.py"
+claim = "SIM114 if-with-same-arms"
+verdict = "SIM114"
+severity = "medium"
+lines = [491]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "rich/console.py"
+claim = "SIM102 collapsible-if"
+verdict = "SIM102"
+severity = "medium"
+lines = [1737]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "rich/pretty.py"
+claim = "SIM102 collapsible-if"
+verdict = "SIM102"
+severity = "medium"
+lines = [468]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "rich/progress.py"
+claim = "SIM115 open-file-with-context-handler"
+verdict = "SIM115"
+severity = "medium"
+lines = [1366]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "rich/table.py"
+claim = "SIM102 collapsible-if"
+verdict = "SIM102"
+severity = "medium"
+lines = [906]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "rich/text.py"
+claim = "SIM118 in-dict-keys"
+verdict = "SIM118"
+severity = "medium"
+lines = [615]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "rich/traceback.py"
+claim = "SIM102 collapsible-if"
+verdict = "SIM102"
+severity = "medium"
+lines = [557, 720]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "tests/test_console.py"
+claim = "SIM117 multiple-with-statements"
+verdict = "SIM117"
+severity = "medium"
+lines = [726, 740]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "tests/test_console.py"
+claim = "SIM905 split-static-string"
+verdict = "SIM905"
+severity = "medium"
+lines = [1009, 1014]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "tests/test_layout.py"
+claim = "SIM117 multiple-with-statements"
+verdict = "SIM117"
+severity = "medium"
+lines = [93]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "tests/test_progress.py"
+claim = "SIM117 multiple-with-statements"
+verdict = "SIM117"
+severity = "medium"
+lines = [664]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "a ruff style rule (SIM/SLF) reported as a MEDIUM security finding (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "tests/test_repr.py"
+claim = "S102 exec-builtin"
+verdict = "S102"
+severity = "medium"
+lines = [97]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "exec of a constant string inside a test, deliberate"
+
+[[finding]]
+repo = "rich"
+check = "composed:ruff"
+file = "tests/test_traceback.py"
+claim = "S102 exec-builtin"
+verdict = "S102"
+severity = "medium"
+lines = [194, 204]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "exec of a constant string inside a test, deliberate"
+
+[[finding]]
+repo = "rich"
+check = "fail-open:python"
+file = "examples/layout.py"
+claim = "`except KeyboardInterrupt:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [54]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "KeyboardInterrupt in a demo/CLI main loop: the intended way to exit"
+
+[[finding]]
+repo = "rich"
+check = "fail-open:python"
+file = "rich/_inspect.py"
+claim = "`except (OSError, TypeError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [94]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "rich"
+check = "fail-open:python"
+file = "rich/console.py"
+claim = "`except (AttributeError, ValueError, OSError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [1019]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "rich"
+check = "fail-open:python"
+file = "rich/jupyter.py"
+claim = "`except ModuleNotFoundError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [92]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "optional import / platform fallback: the missing module is the handled case"
+
+[[finding]]
+repo = "rich"
+check = "fail-open:python"
+file = "rich/logging.py"
+claim = "bare `except:` catches SystemExit and KeyboardInterrupt"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [298]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "not discarded: the handler re-raises or logs, so the evidence's 'discarded' is false (check bug)"
+
+[[finding]]
+repo = "rich"
+check = "fail-open:python"
+file = "rich/pretty.py"
+claim = "`except (OSError, TypeError):` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [91]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "rich"
+check = "fail-open:python"
+file = "rich/pretty.py"
+claim = "`except Exception:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [645]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "rich"
+check = "fail-open:python"
+file = "rich/progress.py"
+claim = "`except KeyError:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [527]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "rich"
+check = "fail-open:python"
+file = "rich/syntax.py"
+claim = "`except ClassNotFound:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [391, 400]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "rich"
+check = "fail-open:python"
+file = "tests/test_traceback.py"
+claim = "bare `except:` catches SystemExit and KeyboardInterrupt"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [85, 87, 338, 351]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "rich"
+check = "fail-open:python"
+file = "tests/test_windows_renderer.py"
+claim = "bare `except:` with an empty body"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [9]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "optional import / platform fallback: the missing module is the handled case"
+
+[[finding]]
+repo = "rich"
+check = "import-effects"
+file = "examples/columns.py"
+claim = "urllib.request.urlopen() at module scope"
+verdict = "import-time-network"
+severity = "medium"
+lines = [25]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "example script never imported; the script guard over-approximates 'imported' by module name (rich.columns exists) - documented"
+
+[[finding]]
+repo = "rich"
+check = "import-effects"
+file = "examples/file_progress.py"
+claim = "urllib.request.urlopen() at module scope"
+verdict = "import-time-network"
+severity = "medium"
+lines = [7]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "standalone script or Sphinx conf, never imported by the package (fixed in d9d4735)"
+
+[[finding]]
+repo = "rich"
+check = "import-effects"
+file = "tools/make_width_tables.py"
+claim = "subprocess.run() at module scope"
+verdict = "import-time-subprocess"
+severity = "medium"
+lines = [22]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "standalone script or Sphinx conf, never imported by the package (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@commitlint/cli@^17.6.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [91]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@commitlint/config-conventional@^17.6.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [92]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@editorjs/code@^2.8.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [19]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@editorjs/editorjs@^2.26.5"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [20]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@editorjs/embed@^2.5.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [21]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@editorjs/header@^2.7.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [22]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@editorjs/inline-code@^1.4.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [23]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@editorjs/link@^2.5.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [24]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@editorjs/list@^1.8.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [25]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@editorjs/paragraph@^2.9.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [26]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@editorjs/table@^2.2.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [27]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@hookform/resolvers@^3.1.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [28]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@ianvs/prettier-plugin-sort-imports@^3.7.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [93]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@next-auth/prisma-adapter@^1.0.6"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [29]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@prisma/client@^4.13.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [30]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-accessible-icon@^1.0.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [31]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-accordion@^1.1.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [32]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-alert-dialog@^1.0.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [33]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-aspect-ratio@^1.0.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [34]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-avatar@^1.0.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [35]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-checkbox@^1.0.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [36]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-collapsible@^1.0.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [37]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-context-menu@^2.1.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [38]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-dialog@^1.0.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [39]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-dropdown-menu@^2.0.4"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [40]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-hover-card@^1.0.5"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [41]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-label@^2.0.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [42]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-menubar@^1.0.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [43]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-navigation-menu@^1.1.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [44]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-popover@^1.0.5"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [45]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-progress@^1.0.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [46]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-radio-group@^1.1.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [47]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-scroll-area@^1.0.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [48]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-select@^1.2.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [49]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-separator@^1.0.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [50]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-slider@^1.1.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [51]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-slot@^1.0.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [52]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-switch@^1.0.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [53]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-tabs@^1.0.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [54]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-toast@^1.1.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [55]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-toggle-group@^1.0.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [57]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-toggle@^1.0.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [56]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@radix-ui/react-tooltip@^1.0.5"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [58]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@t3-oss/env-nextjs@^0.2.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [59]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@tailwindcss/line-clamp@^0.4.4"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [94]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@tailwindcss/typography@^0.5.9"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [95]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@types/node@^18.16.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [96]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@types/react-dom@18.0.6"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [98]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@types/react@18.0.15"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [97]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@typescript-eslint/parser@^5.59.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [60]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@vercel/analytics@^1.0.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [61]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "@vercel/og@^0.0.21"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [62]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "autoprefixer@^10.4.14"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [99]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "class-variance-authority@^0.4.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [63]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "clsx@^1.2.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [64]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "cmdk@^0.1.22"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [65]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "concurrently@^8.0.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [66]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "contentlayer@^0.3.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [67]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "date-fns@^2.29.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [68]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "eslint-config-next@13.0.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [101]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "eslint-config-prettier@^8.8.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [102]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "eslint-plugin-react@^7.32.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [103]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "eslint-plugin-tailwindcss@^3.11.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [104]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "eslint@^8.39.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [100]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "husky@^8.0.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [105]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "lucide-react@^0.92.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [69]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "mdast-util-toc@^6.1.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [106]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "next-auth@4.22.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [71]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "next-contentlayer@^0.3.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [72]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "next-themes@^0.2.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [73]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "next@13.3.2-canary.13"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [70]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "nodemailer@^6.9.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [74]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "postcss@^8.4.23"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [107]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "postmark@^3.0.15"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [75]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "prettier-plugin-tailwindcss@^0.1.13"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [109]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "prettier@^2.8.8"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [108]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "pretty-quick@^3.1.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [110]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "prisma@^4.13.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [111]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "prop-types@^15.8.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [76]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "react-day-picker@^8.7.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [78]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "react-dom@^18.2.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [79]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "react-editor-js@^2.1.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [80]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "react-hook-form@^7.43.9"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [81]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "react-textarea-autosize@^8.4.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [82]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "react@^18.2.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [77]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "rehype-autolink-headings@^6.1.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [113]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "rehype-pretty-code@^0.9.5"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [114]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "rehype-slug@^5.1.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [115]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "rehype@^12.0.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [112]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "remark-gfm@^3.0.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [117]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "remark@^14.0.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [116]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "sharp@^0.31.3"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [83]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "shiki@^0.11.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [84]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "stripe@^11.18.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [85]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "tailwind-merge@^1.12.0"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [86]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "tailwindcss-animate@^1.0.5"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [87]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "tailwindcss@^3.3.1"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [118]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "typescript@4.7.4"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [119]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "unist-util-visit@^4.1.2"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [120]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "lock-drift"
+file = "package.json"
+claim = "zod@^3.21.4"
+verdict = "declared-not-locked"
+severity = "medium"
+lines = [88]
+network = false
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "pnpm v6 single-project lockfile keeps specs at the top level, not under importers (fixed in d9d4735)"
+
+[[finding]]
+repo = "taxonomy"
+check = "slopsquat:npm"
+file = "package.json"
+claim = "prisma@^4.13.0"
+verdict = "unfamiliar-dependency"
+severity = "low"
+lines = [111]
+network = true
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "prisma is an established, legitimate package; low-signal 'unfamiliar' factors only"
+
+[[finding]]
+repo = "zod"
+check = "fail-open:typescript"
+file = "packages/bench/memory/leaks.ts"
+claim = "empty catch block discards the error"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [72]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "zod"
+check = "fail-open:typescript"
+file = "packages/zod/src/v3/benchmarks/discriminatedUnion.ts"
+claim = "empty catch block discards the error"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [46, 51, 67, 72]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "zod"
+check = "fail-open:typescript"
+file = "packages/zod/src/v3/benchmarks/object.ts"
+claim = "empty catch block discards the error"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [29, 45, 61]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "zod"
+check = "fail-open:typescript"
+file = "packages/zod/src/v3/benchmarks/primitives.ts"
+claim = "empty catch block discards the error"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [18, 52, 68, 86, 102, 107, 125, 133, 138, 154]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "zod"
+check = "fail-open:typescript"
+file = "packages/zod/src/v3/benchmarks/string.ts"
+claim = "empty catch block discards the error"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [44]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "zod"
+check = "fail-open:typescript"
+file = "packages/zod/src/v3/benchmarks/union.ts"
+claim = "empty catch block discards the error"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [46, 51, 67, 72]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "zod"
+check = "fail-open:typescript"
+file = "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+claim = "empty catch block discards the error"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [1454]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "deliberate: a test or benchmark triggers the error on purpose and ignores it"
+
+[[finding]]
+repo = "zod"
+check = "fail-open:typescript"
+file = "packages/zod/src/v4/core/compile.ts"
+claim = "empty catch block discards the error"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [246]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "zod"
+check = "fail-open:typescript"
+file = "packages/zod/src/v4/core/schemas.ts"
+claim = "empty catch block discards the error"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [350, 404, 1334, 1421, 1474, 1801]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "fallback: the next parsing/lookup strategy runs, or a safe default is kept"
+
+[[finding]]
+repo = "zod"
+check = "fail-open:typescript"
+file = "scripts/compile-fuzz.ts"
+claim = "empty catch block discards the error"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [371, 392]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "zod"
+check = "fail-open:typescript"
+file = "scripts/write-stub-package-jsons.ts"
+claim = "empty catch block discards the error"
+verdict = "swallowed-exception"
+severity = "medium"
+lines = [40, 45]
+network = false
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "documented ignore of an expected condition (commented or self-evident in place)"
+
+[[finding]]
+repo = "zod"
+check = "slopsquat:npm"
+file = "package.json"
+claim = "jsr@^0.12.4"
+verdict = "unfamiliar-dependency"
+severity = "low"
+lines = [35]
+network = true
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "jsr is an established, legitimate package; low-signal 'unfamiliar' factors only"
+
+[[finding]]
+repo = "zod"
+check = "slopsquat:npm"
+file = "package.json"
+claim = "mitata@^0.1.14"
+verdict = "unfamiliar-dependency"
+severity = "low"
+lines = [38]
+network = true
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "mitata is an established, legitimate package; low-signal 'unfamiliar' factors only"
+
+[[finding]]
+repo = "zod"
+check = "slopsquat:npm"
+file = "package.json"
+claim = "supershy@^1.0.0"
+verdict = "unfamiliar-dependency"
+severity = "low"
+lines = [44]
+network = true
+versions = ["0.2.0", "0.2.1"]
+label = "unsure"
+reason = ""
+proposed = "unsure"
+proposed_reason = "supershy: not verified by hand; check the registry page and maintainer"
+
+[[finding]]
+repo = "zod"
+check = "slopsquat:npm"
+file = "packages/bench/package.json"
+claim = "yup@^1.7.1"
+verdict = "unfamiliar-dependency"
+severity = "low"
+lines = [12]
+network = true
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "yup is an established, legitimate package; low-signal 'unfamiliar' factors only"
+
+[[finding]]
+repo = "zod"
+check = "slopsquat:npm"
+file = "packages/docs/package.json"
+claim = "@types/mdx@^2.0.13"
+verdict = "unfamiliar-dependency"
+severity = "low"
+lines = [33]
+network = true
+versions = ["0.2.0"]
+label = "unsure"
+reason = ""
+proposed = "fp"
+proposed_reason = "@types/mdx is an established, legitimate package; low-signal 'unfamiliar' factors only"
