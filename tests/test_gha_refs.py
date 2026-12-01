@@ -180,14 +180,19 @@ def test_versions_sort_naturally():
 
 
 def test_the_repositorys_own_workflows_reference_real_tags():
-    """The refs in action.yml and .github/workflows were checked by hand; pin the shapes."""
+    """The refs in action.yml and .github/workflows were checked by hand; pin the shapes.
+
+    release.yml's refs (upload-artifact@v7, download-artifact@v8, gh-action-pypi-publish@v1.14.3)
+    and inputs were checked live by `killscore audit . --all` on 2026-12-01: 0 findings.
+    """
     result = check_gha_refs(
         ROOT,
-        remote=lambda owner, repo: Remote(frozenset({"v7", "v10.3.3", "v4"})),
+        remote=lambda owner, repo: Remote(frozenset({"v7", "v8", "v10.3.3", "v4", "v1.14.3"})),
         metadata=lambda *a: ({"inputs": {
             "python-version": {}, "sarif_file": {}, "category": {}, "fetch-depth": {},
             "command": {}, "sarif-category": {}, "fail-on": {}, "token": {}, "args": {},
-            "node-version": {},
+            "node-version": {}, "name": {}, "path": {}, "if-no-files-found": {},
+            "repository-url": {},
         }}, True),
     )
     assert result.findings == [], result.findings

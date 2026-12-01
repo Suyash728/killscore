@@ -74,6 +74,7 @@ uv run python scripts/update_top_pypi.py       # corpus refresh (also weekly in 
 uv run python scripts/update_top_npm.py        # ~10 min: npm rate-limits scoped lookups
 uv run python scripts/check_model_sources.py   # tripwire for the deprecation registry
 uv build                                       # wheel; data/ is force-included
+git tag vX.Y.Z && git push origin vX.Y.Z      # release.yml: TestPyPI -> PyPI (approval) -> moves v0
 uv run killscore deps <repo>                  # dependency risk scores; --no-network works offline
 uv run killscore baseline <repo> --module src/x.py
 uv run killscore harden <repo> --target 90 --max-total-cost 5
@@ -294,6 +295,11 @@ integration, arbitrary repo-URL input, or multi-agent orchestration.
 
 ## Decisions that changed since the original guide
 
+- **Published to PyPI from v0.2.1 (2026-12-01).** `release.yml` runs on `v*` tags with
+  trusted publishing (OIDC, no tokens): build, `twine check --strict`, wheel smoke test
+  (`audit` on failopen-dirty exits 2, `harden` without `[agent]` exits 3), TestPyPI, PyPI
+  behind the `pypi` environment's approval, then a forced move of the floating `v0` tag.
+  The Action is consumed as `@v0`. `CHANGELOG.md` follows Keep a Changelog.
 - **The web UI, `apps/` and the heavy base install were removed (2026-11-24).** The Textual
   TUI is the one UI; `killscore ui`, `killscore/ui/`, fastapi and jinja2 are gone. `apps/api`
   only re-exported `killscore.mutation`; its recorded-output parser test moved to
