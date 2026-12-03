@@ -5,30 +5,19 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/downloads/)
 
-**Mechanical checks for AI-written code and mutation-verified tests.** Hallucinated APIs,
-slopsquatted dependencies, and assertions that can't fail. No LLM produces a verdict.
+**Mechanical checks for AI-written code, and mutation-verified tests.**
 
-The name is the thesis. Line coverage is a vanity metric; the mutation *kill score* is the
-oracle. A small pricing module with **100% line coverage scored 61.7%** under mutation
-testing: more than a third of its bugs could be introduced without a single test noticing.
-`killscore harden` took it to 80.4% on a local model, and every test it kept was proven by
-running it.
+Line coverage is a vanity metric: a pricing module with **100% line coverage scored 61.7%**
+under mutation testing, so more than a third of its bugs went unnoticed by every test.
 
-**No LLM produces any verdict.** Checks are mechanical or they do not ship. Every finding
-carries evidence you can re-derive by hand: a resolved package version, a real exported
-name, a registry 404, a source line. Where a model is used at all, it writes tests or prose,
-and neither can change a score, a severity or an exit code.
+- **Catches** hallucinated APIs, slopsquatted dependencies, fail-open defaults and
+  assertions that cannot fail, each with evidence you can re-derive by hand.
+- **Verifies tests by running them**: `harden` discards any generated test that fails on
+  the unmodified code (never repairs it) and measures the result with a fresh mutmut run.
+- **No LLM in the verdict path.** A model may write tests or prose; neither can change a
+  score, a severity or an exit code.
 
-- [Quick start](#quick-start)
-- [Install](#install)
-- [CI, pre-commit and coding agents](#ci-pre-commit-and-coding-agents)
-- [Checks](#checks)
-- [Dependency risk: `deps`](#dependency-risk-deps)
-- [Raising the mutation score: `harden`](#raising-the-mutation-score-harden)
-- [Reports, exit codes and configuration](#reports-exit-codes-and-configuration)
-- [History and the terminal UI](#history-and-the-terminal-ui)
-- [Maintaining the data](#maintaining-the-data)
-- [Development](#development)
+![killscore auditing a broken fixture, then only the files a branch changed](demo/demo.gif)
 
 ## Quick start
 
@@ -58,6 +47,59 @@ fail-open:python
 
 The exit code follows severity (`2` here), so the same command works as a pre-commit hook or
 a CI gate.
+
+## Why mutation score
+
+The name is the thesis. Line coverage is a vanity metric; the mutation *kill score* is the
+oracle. A small pricing module with **100% line coverage scored 61.7%** under mutation
+testing: more than a third of its bugs could be introduced without a single test noticing.
+`killscore harden` took it to 80.4% on a local model, and every test it kept was proven by
+running it.
+
+**No LLM produces any verdict.** Checks are mechanical or they do not ship. Every finding
+carries evidence you can re-derive by hand: a resolved package version, a real exported
+name, a registry 404, a source line. Where a model is used at all, it writes tests or prose,
+and neither can change a score, a severity or an exit code.
+
+- [Quick start](#quick-start)
+- [Architecture](#architecture)
+- [Install](#install)
+- [CI, pre-commit and coding agents](#ci-pre-commit-and-coding-agents)
+- [Checks](#checks)
+- [Dependency risk: `deps`](#dependency-risk-deps)
+- [Raising the mutation score: `harden`](#raising-the-mutation-score-harden)
+- [Reports, exit codes and configuration](#reports-exit-codes-and-configuration)
+- [History and the terminal UI](#history-and-the-terminal-ui)
+- [Maintaining the data](#maintaining-the-data)
+- [Development](#development)
+
+## Architecture
+
+Grey boxes decide a finding, a score or an exit code; they are plain code. The one
+model-driven box writes test files and nothing else, and what it writes reaches the score
+only by being run.
+
+```mermaid
+flowchart LR
+    subgraph audit["killscore audit"]
+        detect["detect<br/>language, runner, pins"] --> checks["mechanical checks<br/>AST, lockfiles, registries"]
+        checks --> suppress["exclude / ignore /<br/>--changed-since scope"]
+        suppress --> report["report + exit code<br/>0 / 1 / 2 / 3"]
+    end
+    subgraph harden["killscore harden"]
+        copy["temp copy<br/>of the repo"] --> agent["agent writes<br/>test files"]
+        agent -->|every tool call| gate["ToolGate<br/>PreToolUse hook"]
+        gate --> run["run new tests<br/>on unmodified source"]
+        run -->|fails| discard["discard,<br/>never repair"]
+        run -->|passes| mutmut["mutmut score<br/>fresh run"]
+        mutmut -->|below target,<br/>not plateaued| agent
+        mutmut --> diff["print diff<br/>apply nothing"]
+    end
+    classDef verdict fill:#e8e8e8,stroke:#333,color:#000
+    classDef model fill:#fff,stroke:#333,stroke-dasharray:5 5,color:#000
+    class detect,checks,suppress,report,gate,run,discard,mutmut,diff verdict
+    class agent model
+```
 
 ## Install
 
@@ -655,6 +697,9 @@ dev group, so the suite covers all of them.
 matches the version, builds, runs `twine check`, smoke-tests the wheel in a clean venv
 (`audit` on a broken fixture must exit 2), publishes to TestPyPI and then to PyPI through
 trusted publishing (the `pypi` environment waits for approval), and moves the `v0` tag.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the guard-first rule for new checks and how to
+label field-test findings.
 
 The deliberately broken sample repositories that the checks are tested against live in
 `tests/fixtures/` and are excluded from killscore's own self-audit.
