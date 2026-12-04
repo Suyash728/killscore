@@ -12,9 +12,14 @@ Set Height 640
 Set Padding 20
 Set TypingSpeed 40ms
 
+# Hidden setup. Until killscore is on PyPI, `uvx killscore` falls back to this checkout
+# (same code, same output); once it is published, the real `uvx killscore` runs.
 Hide
-Type "alias killscore='uvx killscore' && clear"
+Type `uvx() { if [ "$1" = killscore ] && ! command uvx killscore --version >/dev/null 2>&1; then shift; uv run --quiet killscore "$@"; else command uvx "$@"; fi; }`
 Enter
+Type "alias killscore='uvx killscore' && export PS1='$ ' && clear"
+Enter
+Sleep 2s
 Show
 
 # A deliberately broken fixture: fail-open defaults, a gate that falls through to True.
